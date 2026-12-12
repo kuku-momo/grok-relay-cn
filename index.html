@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grok 中转站 · Grok API 接入、生图与视频调用</title>
+<meta name="description" content="Grok API 走中转站怎么接：base_url 配置、curl 与 SDK 示例、生图分组 GK100 与视频生图 GK02 怎么用、流式输出与 429 排查。">
+<meta name="keywords" content="grok中转站,grok api 接入,grok 破甲,grok 生图 api,grok api 国内,grok 视频生图">
+<link rel="canonical" href="https://kuku-momo.github.io/grok-relay-cn/">
+<link rel="alternate" hreflang="zh-CN" href="https://kuku-momo.github.io/grok-relay-cn/">
+<link rel="alternate" hreflang="x-default" href="https://kuku-momo.github.io/grok-relay-cn/">
+<meta property="og:type" content="article"><meta property="og:title" content="Grok 中转站 · Grok API 接入、生图与视频调用">
+<meta property="og:description" content="Grok API 走中转站怎么接：base_url 配置、curl 与 SDK 示例、生图分组 GK100 与视频生图 GK02 怎么用、流式输出与 429 排查。"><meta property="og:url" content="https://kuku-momo.github.io/grok-relay-cn/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231f6feb'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif'>T</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Grok 中转站：API 接入与生图分组使用","description":"Grok API 走中转站怎么接：base_url 配置、curl 与 SDK 示例、生图分组 GK100 与视频生图 GK02 怎么用、流式输出与 429 排查。","inLanguage":"zh-CN","mainEntityOfPage":"https://kuku-momo.github.io/grok-relay-cn/","author":{"@type":"Organization","name":"TTapi"},"publisher":{"@context":"https://schema.org","@type":"Organization","name":"TTapi","url":"https://www.tt2066.top","sameAs":["https://ai.tt2066.top","https://t.me/ttpojia"]},"datePublished":"2026-12-12","dateModified":"2026-12-12"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TTapi","item":"https://kuku-momo.github.io/"},{"@type":"ListItem","position":2,"name":"Grok 中转站","item":"https://kuku-momo.github.io/grok-relay-cn/"}]}</script>
+<style>:root{--ink:#15202b;--mut:#5a6b7d;--line:#e2e8f0;--bg:#f7f9fc;--acc:#1f6feb;--acc2:#0b57d0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.78 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:840px;margin:0 auto;padding:0 22px 80px}
+header{background:#fff;border-bottom:1px solid var(--line);margin-bottom:28px}
+header .in{max-width:840px;margin:0 auto;padding:14px 22px;display:flex;gap:18px;align-items:center;font-size:14px}
+header a{color:var(--mut);text-decoration:none}header a:hover{color:var(--acc)}
+header .brand{font-weight:700;color:var(--ink);margin-right:auto}
+h1{font-size:30px;line-height:1.35;margin:26px 0 10px}
+h2{font-size:20px;margin:34px 0 10px;padding-top:16px;border-top:1px solid var(--line)}
+h3{font-size:16.5px;margin:22px 0 6px}
+p,li{color:#2b3a4a}li{margin:5px 0}ul,ol{margin:10px 0 10px 22px}
+.lead{font-size:17px;color:var(--mut);margin-bottom:22px}
+code{background:#eef2f7;border:1px solid #dde5ee;border-radius:5px;padding:1px 6px;font-size:14px}
+pre{background:#0f172a;color:#dbe6f5;padding:14px 16px;border-radius:9px;overflow:auto;font:13.5px/1.65 ui-monospace,Consolas,monospace}
+pre code{background:none;border:0;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px;background:#fff}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eef3f9;font-weight:600}
+.cta{display:block;background:var(--acc);color:#fff;text-decoration:none;text-align:center;padding:13px;border-radius:10px;font-weight:600;margin:26px 0}
+.cta:hover{background:var(--acc2)}
+.note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:12px 16px;margin:18px 0;font-size:15px}
+.related{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:30px 0}
+.related h2{border:0;margin:0 0 8px;padding:0;font-size:16px}
+.related ul{margin:6px 0 0 20px}
+.tags{font-size:13.5px;color:var(--mut);margin-top:26px;line-height:2}
+footer{border-top:1px solid var(--line);margin-top:40px;padding-top:18px;font-size:13.5px;color:var(--mut)}
+a{color:var(--acc)}
+@media(max-width:640px){h1{font-size:24px}h2{font-size:18px}}</style></head><body>
+<header><div class="in"><a class="brand" href="https://kuku-momo.github.io/">TTapi 文档</a>
+<a href="https://ai.tt2066.top" rel="noopener">中转站</a><a href="https://kuku-momo.github.io/pojia-rates/">倍率表</a><a href="https://kuku-momo.github.io/ai-relay/">接入文档</a></div></header>
+<div class="wrap">
+<article>
+<h1>Grok 中转站：API 接入与生图分组使用</h1>
+
+<p class="lead">Grok 的文本接口便宜、速度快，生图和视频是它的差异点。但官方入口要 X 账号、要海外卡，而且生图按张扣、失败也扣。中转站给的是同一套协议下的稳定出口。</p>
+
+<h2>先分清两类调用</h2>
+<table>
+<tr><th>类型</th><th>分组</th><th>倍率</th><th>计费方式</th></tr>
+<tr><td>文本对话</td><td>grok-super/free</td><td>0.15×</td><td>按 token</td></tr>
+<tr><td>文本对话（大模型）</td><td>GK01-Grok Heavy 高缓</td><td>0.235×</td><td>按 token</td></tr>
+<tr><td>生图</td><td>GK100-生图专用</td><td>1.1×</td><td><strong>按张</strong></td></tr>
+<tr><td>视频 / 生图混合</td><td>GK02-Grok 视频生图</td><td>0.33×</td><td>按张</td></tr>
+</table>
+<p>生图倍率高于官方文本价，是显卡成本决定的，别拿文本分组的倍率去比。</p>
+
+<h2>文本接口</h2>
+<pre><code>curl https://ai.tt2066.top/v1/chat/completions \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"grok-4","messages":[{"role":"user","content":"用三句话解释什么是反向代理"}],"stream":true}'</code></pre>
+<p>带 <code>"stream":true</code> 返回 SSE。解析时按 <code>data: </code> 前缀切分，遇到 <code>[DONE]</code> 结束；不要用一次性 <code>json.parse</code> 读整个响应体。</p>
+
+<h2>生图</h2>
+<p>生图走 <code>/v1/images/generations</code>：</p>
+<pre><code>curl https://ai.tt2066.top/v1/images/generations \
+  -H "Authorization: Bearer $KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"grok-image","prompt":"雨夜霓虹街道，电影感","n":1,"size":"1024x1024"}'</code></pre>
+<div class="note">生图失败的常见原因是 prompt 里带引号没转义、<code>size</code> 填了上游不认的尺寸。先固定 <code>1024x1024</code> 跑通一次再改。</div>
+
+<h3>批量生图怎么省钱</h3>
+<ul>
+<li>先用小尺寸试 prompt，定稿再出大图</li>
+<li><code>n</code> 一次给 4 张比调 4 次便宜，但只想要 1 张时反而浪费</li>
+<li>失败重试要判断错误类型，<code>400</code> 重试也没用，别循环扣钱</li>
+</ul>
+
+<h2>常见报错</h2>
+<table>
+<tr><th>状态码</th><th>含义</th><th>处理</th></tr>
+<tr><td>400</td><td>参数不合法、尺寸不支持</td><td>按示例改参数</td></tr>
+<tr><td>401</td><td>Key 无效</td><td>重建 Key</td></tr>
+<tr><td>404</td><td>路径错，多半少了 <code>/v1</code></td><td>补上</td></tr>
+<tr><td>429</td><td>并发超限</td><td>退避重试</td></tr>
+<tr><td>503</td><td>暂无健康上游</td><td>按 <code>Retry-After</code> 等待</td></tr>
+</table>
+
+<h2>FAQ</h2>
+<h3>生图能指定画幅吗</h3>
+<p>能，但只认上游支持的几种固定档，任意宽高比会被忽略。</p>
+<h3>文本和生图能用同一个 Key 吗</h3>
+<p>可以，但要求 Key 所在分组包含对应模型。分开建 Key 更好对账。</p>
+<h3>视频生图小组适合什么</h3>
+<p>一次要同时出图和小段视频的场景。纯文本别用，倍率不划算。</p>
+
+<p><a class="cta" href="https://ai.tt2066.top" rel="noopener">打开中转站 · 注册即开通</a></p>
+<div class="tags">#grok中转站 #grok api 接入 #grok 破甲 #grok 生图 api #grok api 国内 #grok 视频生图</div>
+</article>
+<div class="related"><h2>相关页面</h2><ul>
+<li><a href="https://kuku-momo.github.io/ai-relay/">API 中转站接入文档（base_url / Key / 错误码）</a></li>
+<li><a href="https://kuku-momo.github.io/pojia-rates/">分组倍率总表（43 组）</a></li>
+<li><a href="https://kuku-momo.github.io/ttapi/">破甲中转站总览</a></li>
+<li><a href="https://kuku-momo.github.io/pojia-cloud/">过云中转站与过云审</a></li>
+<li><a href="https://kuku-momo.github.io/api-relay-benchmark/">中转站测速脚本</a></li>
+</ul></div>
+<footer>
+<p>官网 <a href="https://www.tt2066.top" rel="noopener">tt2066.top</a> · 模型站 <a href="https://ai.tt2066.top" rel="noopener">ai.tt2066.top</a> · 更新于 2026-12-12</p>
+<p>TG 通知 <a href="https://t.me/jisou52" rel="noopener">@jisou52</a> · 群组 <a href="https://t.me/ttpojia" rel="noopener">@ttpojia</a></p>
+</footer></div></body></html>
